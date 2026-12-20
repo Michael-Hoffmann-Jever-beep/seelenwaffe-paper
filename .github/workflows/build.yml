@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP entpacken
+        run: unzip -q 'seelenwaffe-paper*.zip'
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+          build-root-directory: seelenwaffe-paper
+      - name: Plugin bauen
+        run: gradle build
+        working-directory: seelenwaffe-paper
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Seelenwaffe (neuester Build)
+          files: seelenwaffe-paper/build/libs/*.jar
